@@ -1,0 +1,17 @@
+package main
+
+import (
+	"fmt"
+	foo "net/http"
+)
+
+func main() {
+	res, err := foo.Get("")
+	if err != nil {
+		fmt.Println("Err", err)
+		return
+	}
+	defer res.Body.Close()// an http response body is not simply a string stored in memory, it's an io.Readcloser interface
+
+	fmt.Print("HTTP response status", res.Status)
+}

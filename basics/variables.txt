@@ -1,0 +1,16 @@
+package basics
+
+import "fmt"
+
+var middlename = "Hoang"
+func main() {
+	// default types
+	// numeric:0
+	// string: ""
+	// boolean: ""
+	// pointer, slice, map, functions and structs: nil
+	
+	// in golang if we want to declare a global variable, we must use var 
+	middlename := "Ngoc"
+	fmt.Print(middlename)
+}
