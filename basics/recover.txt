@@ -1,0 +1,24 @@
+package main
+
+import "fmt"
+
+func main () {
+	// recover is a built in function that is used to regain control of a panicking go routine. It only useful inside defer functions and is used to manage behavior of a panicking go routine to avoid abrupt termination.
+	// it's a built-in function that stops the propagation of a panic and returns the value passed to the panic	call
+	// when used in combination with defer, recover can be used to handle or log errors gracefully and allow the program to continue executing
+	// the recover function is called inside a deferred function 
+
+	process()
+	fmt.Println("Returned from process")
+}
+
+func process() {
+	defer func() {
+		if r := recover(); r != nil {
+			fmt.Println("Recovered: ", r)
+		}
+	}()
+
+	fmt.Println("Start Process")
+	panic("Something went wrong!")
+}

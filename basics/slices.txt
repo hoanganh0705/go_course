@@ -1,0 +1,34 @@
+package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+func main() {
+	a := [5]int{1,2,3,4,5}
+	slice1 := a[1:4]
+
+	fmt.Println(slice1)
+
+	slice1 = append(slice1, 6, 7)
+	fmt.Println(slice1)
+
+	sliceCopy := make([]int, len(slice1))
+	copy(sliceCopy, slice1)
+	fmt.Println(sliceCopy)
+
+	var nilSlice  []int
+	
+	for i, v := range nilSlice {
+		fmt.Println(i, v)
+	}
+	
+
+	if slices.Equal(slice1, sliceCopy) {
+		fmt.Print(true)
+	}
+
+	fmt.Print(cap(slice1))
+	fmt.Print(len(slice1))
+}

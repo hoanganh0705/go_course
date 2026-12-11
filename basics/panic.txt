@@ -1,0 +1,27 @@
+package main
+
+import "fmt"
+
+
+func main () {
+	// panic is a built in function that stops normal execution of a function immediately. When a function encounters a panic, it stops executing its current activities, unwinds the stack, and then executes any deffered functions 
+	// this proccess continues up the stack until all  functions have returned, at which point the programs terminate
+	// a panic is typically used to signal an unexpected error condition where the program can not proceed safely.
+	// in golang, interface{} is any
+
+	// valid
+	process(10)
+
+	// invalid
+	process(-10)
+}
+
+func process(input int) {
+	defer fmt.Println("Deferred 1")
+	defer fmt.Println("Deferred 2")
+	if input < 0 {
+		fmt.Println("Before panic")
+		panic("input must be a non-negative number")
+	}
+	fmt.Println("Processing: ", input)
+}

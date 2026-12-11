@@ -1,0 +1,21 @@
+package main
+
+import "fmt"
+
+
+func main () {
+	// ... Elipsis
+
+	statement, total := sum("The sum of 1,2,3: ", 1,2,3)
+	fmt.Println(statement, total)
+
+}
+
+// variadic parameter must be the last parameter in the function
+func sum (returnString string,nums ...int)(string, int) {
+	total := 0
+	for _, v := range nums {
+		total += v
+	}
+	return returnString, total
+}

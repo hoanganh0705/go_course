@@ -1,0 +1,41 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"time"
+)
+
+func main () {
+
+	firstName := "Anh"
+	lastName := "Nguyen"
+	dob	:= 2005
+
+	n, a := getFullNameAndAge(firstName, lastName, dob)
+	fmt.Printf("Name: %s, Age: %d\n", n, a)
+	// when using printf, you can use %v, it means any type.
+	
+	c,d := 5,5
+	if result, err := compare(c,d); err != nil {
+		fmt.Errorf("Error: %w", err)
+	} else {
+		fmt.Println("Result: ", result)
+	}
+
+}
+func getFullNameAndAge(firstName, lastName string, dob int) (string, int){ 
+	return firstName + " " + lastName, time.Now().Year() - dob
+}
+
+// Returning mutiple values can be a huge benefit when develop backend
+
+func compare(a,b int)(string, error) {
+	if a > b {
+		return "a is greater than b", nil
+	} else if a < b {
+		return "b is greater than a", nil
+	} else {
+		return "", errors.New("Unable to compare which is greater")
+	}
+}

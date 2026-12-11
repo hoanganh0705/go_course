@@ -1,0 +1,42 @@
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+func main() {
+	a,b := 10, 3
+	var result int
+
+	result = a + b 
+	fmt.Println("Addition: ", result)
+
+	result = a - b 
+	fmt.Println("Subtraction: ", result)
+
+	result = a / b 
+	fmt.Println("Division: ", result)
+
+	result = a % b 
+	fmt.Println("Remainder: ", result)
+
+	// one of the operands must be float to make the result float
+	const p float32 = 22/7.0
+	fmt.Println(p)
+	
+	//overflow with signer integet
+	var maxInt int8 = 127
+	fmt.Println("Overflow: ", maxInt + 1)
+	
+	var uMaxInt uint8 = 255
+	fmt.Println("Unsigned Overflow: ", uMaxInt + 2)
+	
+	//underflow
+	var smallFloat float64 = 1.0e-323
+	fmt.Println(smallFloat)
+
+	smallFloat = smallFloat / math.MaxFloat64
+	fmt.Println(smallFloat)
+	
+}

@@ -1,0 +1,20 @@
+package main
+
+import "fmt"
+
+func main () {
+	// defer is a mechanism that allows you to postpone the execution of a function until the surrounding function returns. It a useful feature for ensuring that certain cleanup actions or finalizing tasks are performed, regardless of how function exists, whether it returns normally or panics.	
+
+	process(10)
+}
+
+// the execution order of defer is base on last in first out
+func process (i int) {
+	defer fmt.Println("Deferred i value: ", i)
+	defer fmt.Println("First deferred statement executed")
+	defer fmt.Println("Second deferred statement executed")
+	defer fmt.Println("Third deferred statement executed")
+	i++
+	fmt.Println("Normal execution statement")
+	fmt.Println("Value of i: ", i)
+}
