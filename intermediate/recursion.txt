@@ -1,0 +1,13 @@
+package main
+
+func main() {
+	
+}
+
+func sumOfDigits(num int )int {
+	if num < 10 {
+		return num
+	}
+
+	return num%10+sumOfDigits(num/10)
+}

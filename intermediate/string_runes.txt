@@ -1,0 +1,71 @@
+package main
+
+import (
+	"fmt"
+	"unicode/utf8"
+)
+
+func main() {
+	// A string is a sequence of bytes, bytes are unsigned int eight values
+	// strings are immutable, meaning once created, their values can not be changed
+	message := "Hello \n Go"
+	message2 := "Hello \t Go"
+	message3 := "Hello \r Go"
+	rawMessage := `Hello \n Go`
+
+	fmt.Println(message)
+	fmt.Println(message2)
+	fmt.Println(message3)
+	fmt.Println(rawMessage)
+	
+	// string is like an array of unicode characters, each alphabet that you see here in go is call rune
+	// rune is an integer value that represents a character
+	fmt.Println("Length of message2 variable is", len(message))
+	// in normal string, \n is counted as 1 char, and in backtick string \n is counted as 2 chars
+	// accessing a character at a specific index returns its byte value
+	fmt.Println("The first char of message: ", message[0])
+
+	greeting := "Hello"
+	name := "Dung"
+	fmt.Println(greeting + name)
+
+	str1 := "Apple"
+	str2 := "banana"
+	str3 := "App"
+	str4 := "A"
+	fmt.Println(str1 < str2)
+	fmt.Println(str1 < str3)
+	fmt.Println(str4 < str2)
+
+	// lexicographical comparison is used when comparing string, it's the alphabetically ordered
+
+	for _, char := range message {
+		// fmt.Printf("Character at index %d is %c \n", i, char)
+		fmt.Printf("%x, %v\n", char, char)
+	}
+
+	fmt.Println("Rune count: ", utf8.RuneCountInString(greeting))
+
+	// runes are declare in single quote, each rune represents Unicode code points
+	var ch rune = 'a'
+	viet:= 'ê'
+
+	fmt.Println(ch)
+	fmt.Println(viet)
+	
+	fmt.Printf("%c\n", ch)
+	fmt.Printf("%c\n", viet)
+	fmt.Printf("Type of viet: %T", viet)
+
+	cstr := string(ch)
+	fmt.Println(cstr)
+	fmt.Printf("Type of cstr is: %T\n", cstr)
+
+	const NIHONGO = "日本語" // Japanese text
+	fmt.Println(NIHONGO)
+
+	jhello := "こんにちは" // Japanese "Hello"
+	for _, runeValue := range jhello {
+		fmt.Printf("%c\n", runeValue)
+	}
+}
