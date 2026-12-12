@@ -1,0 +1,81 @@
+package main
+
+import (
+	"fmt"
+	"regexp"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+)
+
+func main() {
+	// string conversion
+	num := 18
+	str1 := strconv.Itoa(num)
+	fmt.Println(str1)
+
+	// string splitting
+	fruits := "apple, pineapple, peach"
+	part := strings.Split(fruits, ",")
+	fruits2 := "apple -  pineapple - peach"
+	part2 := strings.Split(fruits2, "-")
+	fmt.Println(part)
+	fmt.Println(part2)
+
+	// string join
+	countries := []string{"Germany", "Japan", "Vietnam"}
+	joined := strings.Join(countries, ", ")
+	fmt.Println(joined)
+
+	// string contain
+	fmt.Println(strings.Contains(joined,"Germany"))
+
+	// replace string
+	replaced := strings.Replace(joined, "Germany", "America", 1)
+	fmt.Println(replaced)
+
+	strwsp := "  Hello everyone! "
+	fmt.Println(strwsp)
+	fmt.Println(strings.TrimSpace(strwsp))
+
+	fmt.Println(strings.ToLower(str1))
+	fmt.Println(strings.ToUpper(str1))
+	
+	fmt.Println(strings.Repeat("foo ", 3))
+
+	fmt.Println(strings.Count("Hello", "l"))
+	fmt.Println(strings.HasPrefix("Hello", "l"))
+	fmt.Println(strings.HasSuffix("Hello", "lo"))
+	fmt.Println(strings.Count("Hello", "l"))
+
+	str5 := "Hello, 123 Go 11!"
+	re := regexp.MustCompile(`\d+`)
+	matches := re.FindAllString(str5, -1)
+	fmt.Println(matches)
+
+	str6 := "Hello, 世界"
+	fmt.Println(utf8.RuneCountInString(str6))
+
+	// string builder
+	var builder strings.Builder
+	builder.WriteString("Hello")
+	builder.WriteString(", ")
+	builder.WriteString("World")
+	
+	result := builder.String()
+	fmt.Println(result)
+
+	// use writerun to add char
+	builder.WriteRune(' ')
+	builder.WriteString("How are you")
+
+	result = builder.String()
+	fmt.Println(result)
+
+
+	// refresh builder 
+	builder.Reset()
+	builder.WriteString("A fresh start")
+	result = builder.String()
+	fmt.Println(result)
+}

@@ -1,0 +1,61 @@
+package main
+
+import "fmt"
+
+type Stack[T any] struct {
+	elements []T
+}
+
+func (s *Stack[T]) push(element T) {
+	s.elements = append(s.elements, element)
+}
+
+func (s *Stack[T]) pop() (T, bool) {
+	if len(s.elements) == 0 {
+		var zero T
+		return zero, false
+	}
+
+	element := s.elements[len(s.elements)-1]
+	s.elements = s.elements[:len(s.elements)-1]
+
+	return element, true
+}
+
+func (s *Stack[T]) isEmpty() bool {
+	return len(s.elements) == 0
+}
+
+func (s Stack[T]) printAll() {
+	if len(s.elements) == 0 {
+		fmt.Println("The stack is empty.")
+		return
+	}
+
+	fmt.Print("Stack elements: ")
+
+	for _, element := range s.elements {
+		fmt.Printf("%v ", element)
+	}
+
+	fmt.Println()
+}
+
+func main() {
+	var stack Stack[int]
+
+	stack.push(10)
+	stack.push(20)
+	stack.push(30)
+
+	stack.printAll()
+
+	element, ok := stack.pop()
+	if ok {
+		fmt.Println("Popped:", element)
+	}
+
+	stack.printAll()
+
+	fmt.Println("Is stack empty?", stack.isEmpty())
+}

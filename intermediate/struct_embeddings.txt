@@ -1,0 +1,33 @@
+package main
+
+import "fmt"
+
+type person struct {
+	name		string
+	age			int
+}
+
+type Employee struct {
+	person
+	empID		int
+	salary		float64
+}
+
+func (p person) introduce() {
+	fmt.Printf("Hi my name is %s and my age is %d\n", p.name, p.age)
+}
+
+func (e Employee) introduce() {
+	fmt.Printf("Hi my name is %s and my age is %d I earn %.2f every month\n", e.name, e.age, e.salary)
+}
+func main() {
+	//embedding is not inheritance , we just got field promotion, method promotion 
+	emp := Employee{person: person{name: "Anh", age: 21}, empID:11, salary:50000}
+	fmt.Println(emp.name)
+	fmt.Println(emp.age)
+	fmt.Println(emp.empID)
+	fmt.Println(emp.salary)
+
+	emp.introduce()	
+	emp.introduce()
+}

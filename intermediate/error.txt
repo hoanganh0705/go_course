@@ -1,0 +1,19 @@
+package main
+
+import "fmt"
+
+func main() {
+	
+}
+
+type myError struct {
+	message string
+}
+
+func (m *myError) Error() string{
+	return fmt.Sprintf("Error: %s", m.message)
+}
+
+func eproccess() error {
+	return &myError{"Custom error message"}
+}

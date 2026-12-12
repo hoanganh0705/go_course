@@ -1,0 +1,29 @@
+package main
+
+import "fmt"
+
+func main() {
+	
+	error := doSomething()
+	if error != nil {
+		fmt.Println(error)
+		return 	
+	}
+	fmt.Println("Operate successfully")
+}
+
+type customError struct {
+	code		int
+	message 	string
+}
+
+func (ce *customError) Error() string {
+	return fmt.Sprintf("Error %d: %s\n", ce.code, ce.message)
+}
+
+func doSomething() error {
+	return &customError{
+		code:	500, 
+		message: "Nobody knows about this error",
+	}
+}
