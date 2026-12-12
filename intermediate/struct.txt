@@ -1,0 +1,44 @@
+package main
+
+import "fmt"
+
+type Person struct {
+	firstName		string
+	lastName		string
+	age				int
+}
+
+func (t *Person) fullName() string{
+	return t.firstName + t.lastName
+}
+
+func main() {
+
+	p := Person{
+		firstName:		"Anh", 
+		lastName:		"Nguyen",
+		age:			21,
+	}
+
+	p1 := Person{
+		firstName:		"Anh", 
+		lastName:		"Nguyen",
+	}
+
+
+	fmt.Println(p)
+	fmt.Println(p1)
+	fmt.Println(p1.fullName())
+
+	// anonymus struct
+	user := struct {
+		username string
+		email 	 string
+	} {
+		username: "anhnguyen", 
+		email:	  "anh487303@gmail.com",
+	}
+
+	fmt.Println(user.username)
+
+}

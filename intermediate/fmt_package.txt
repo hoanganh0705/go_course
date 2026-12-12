@@ -1,0 +1,43 @@
+package main
+
+import "fmt"
+
+func main() {
+	// Formatting functions
+	s := fmt.Sprint("Hello ", "World", 123, 456)
+	fmt.Println(s)
+
+	// fmt.Sprintln will create spaces between arguments and move to new line
+	s1 := fmt.Sprintln("Hello", "World", 123, 456)
+	fmt.Println(s1)
+
+	name := "Anh"
+	age := 21
+	sf := fmt.Sprintf("Name: %s, Age: %d", name, age)
+	fmt.Println(sf)
+
+	// Scanning functions
+	// the scan function scans text from standard input and stores it into the provided variables
+
+	var n string
+	var a int
+
+	fmt.Println("Please enter your name and age: ")
+	// fmt.Scan(&n, &a)
+	// fmt.Scanln(&n, &a)
+	// we must enter the input in the exact format of scanf
+	fmt.Scanf("%s %d", &n, &a)
+	fmt.Printf("Name: %s, Age: %d\n", n, a)
+
+	// error formatting function
+	if err := checkAge(14); err != nil {
+		fmt.Println("Error", err)
+	}
+}
+
+func checkAge(age int) error {
+	if age < 18 {
+		return fmt.Errorf("Age %d is too young to drive", age)
+	}
+	return nil
+}
