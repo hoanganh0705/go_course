@@ -1,0 +1,15 @@
+package main
+
+import (
+	"fmt"
+	"math/rand"
+)
+
+func main() {
+	// get random number everytime we run the program
+	fmt.Println(rand.Intn(101))
+
+	// get a fixed output through seed 
+	val := rand.New(rand.NewSource(42))
+	fmt.Println(val.Intn(101))
+}

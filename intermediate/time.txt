@@ -1,0 +1,50 @@
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func main() {
+	// current local time
+	fmt.Println(time.Now())
+
+	//specific time 
+	specificTime := time.Date(2024, time.July, 30, 12, 0, 0, 0, time.UTC)
+	fmt.Println("Specific time: ", specificTime)
+
+	// parse time 
+	parsedTime, _ := time.Parse("2005-06-27", "2020-05-01") // Mon Jan 2 15:04:04 MST 2006
+	parsedTime1, _ := time.Parse("05-06-27", "20-05-01") // Mon Jan 2 15:04:04 MST 2006
+
+	fmt.Println(parsedTime)
+	fmt.Println(parsedTime1)
+
+	// formatting time 
+	t := time.Now()
+	fmt.Println(t)
+	fmt.Println("Formatted time: ", t.Format("Monday 06-01-02 15-04-05"))
+
+	oneDayLater := t.Add(time.Hour * 24)
+	fmt.Println(oneDayLater)
+	fmt.Println(oneDayLater.Weekday())
+	fmt.Println("Rounded time: ", t.Round(time.Duration(time.Hour)))
+
+	loc, _ := time.LoadLocation("Asia/Kolkata")
+	t = time.Date(2024, time.July, 8, 14, 16, 40, 00, time.UTC)
+
+	// convert this to the specific time zone 
+	tLocal := t.In(loc)
+
+	// perform rounding 
+	roundedTime := t.Round(time.Hour)
+	roundedTimelocal := roundedTime.In(loc)
+
+	fmt.Println("Original Time(UTC): ", t)
+	fmt.Println("Original Time(Local): ", tLocal)
+	fmt.Println("Original Time(UTC): ", roundedTime)
+	fmt.Println("Original Time(Local): ", roundedTimelocal)
+
+	// truncate time 
+	fmt.Println("Truncated time: ", t.Truncate(time.Hour))
+}

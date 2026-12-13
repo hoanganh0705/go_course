@@ -1,0 +1,18 @@
+package main
+
+import (
+	"fmt"
+	"regexp"
+)
+
+func main() {
+	fmt.Println("He said, \"I am great\"")	
+	fmt.Println(`He said, "I am great"`)	
+
+	// compile a regex pattern to match email address
+	re := regexp.MustCompile(`[a-zA-Z0-9._+-%]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}`)
+
+	// test strings
+	email1 := "Anh@gmail.com"
+	fmt.Println("Email1: ", re.MatchString(email1))
+}

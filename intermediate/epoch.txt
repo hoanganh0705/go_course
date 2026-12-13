@@ -1,0 +1,16 @@
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func main() {
+	// epoch refers to a specific point in time that serves as a reference for timestamps and calculations
+	// 00:00:00 UTC on Jan 1, 1970
+	now := time.Now()
+	unixTime := now.Unix()
+	fmt.Println(unixTime)
+	t := time.Unix(unixTime, 0)
+	fmt.Println(t)
+}
