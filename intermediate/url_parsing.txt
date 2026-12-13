@@ -1,0 +1,79 @@
+package main
+
+import (
+	"fmt"
+	"net/url"
+)
+
+func main() {
+	// url parsing in go involves extracting various components like scheme, host path, query parameters from a url string
+	// URL is an acronym for Uniform Resource Locator has the following structure:
+	// [scheme://][userinfo@]host[:port]/[/path][?query][#fragment]
+	// scheme is also called the protocol and the protocol can be http or https or ftp
+	// username contains username and password which are optional
+	// host is the domain name or the ip address
+	// port number is optional
+	// path is the path to a specific resource
+	// query parameters are in key value pairs 
+	// final are the fragment identifiers, these are optional and used for 	specifying a location within the resource 
+
+
+	rawURL := "https://example.com:8080/path?query=value#fragment"
+
+	parsedURL, err := url.Parse(rawURL)
+	if err != nil {
+		fmt.Println("Error parsing URL: ", err)
+		return 
+	}
+
+	fmt.Println("Scheme: ", parsedURL.Scheme)
+	fmt.Println("User: ", parsedURL.User)
+	fmt.Println("Host: ", parsedURL.Host)
+	fmt.Println("Port: ", parsedURL.Port())
+	fmt.Println("Path: ", parsedURL.Path)
+	fmt.Println("RawQuery: ", parsedURL.RawQuery)
+	fmt.Println("Fragment: ", parsedURL.Fragment)
+	
+	rawURL1 := "https://example.com:8080/path?name=anh&age=18"
+
+	parsedURL1, err := url.Parse(rawURL1)
+	if err != nil {
+		fmt.Println("Error parsing URL: ", err)
+		return 
+	}
+
+	params :=  parsedURL1.Query()
+	fmt.Println("name: ", params.Get("name"))
+	fmt.Println("age: ", params.Get("age"))
+
+	// building URL
+	baseURL := &url.URL{
+		Scheme: 	"https",
+		Host: 		"example.com",
+		Path:		"/path",
+	}
+
+	query := baseURL.Query()
+	query.Set("name", "John")
+	query.Set("age", "21")
+	baseURL.RawQuery = query.Encode()
+
+	fmt.Println("Built URL: ", baseURL.String())
+
+
+	// add key-value pairs to the value object
+	values := url.Values{}
+
+	values.Add("name", "Jane")
+	values.Add("age", "30")
+	values.Add("city", "London")
+	values.Add("country", "UK")
+
+	encodedQuery := values.Encode()
+	fmt.Println(encodedQuery)
+
+	// build a URL 
+	baseURL1 := "https://example.com/search"
+	fullURL := baseURL1 + "?" + encodedQuery
+	fmt.Println(fullURL)
+}
