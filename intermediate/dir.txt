@@ -1,0 +1,65 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+)
+
+func checkError(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+
+func main() {
+
+	// checkError(os.Mkdir("subdir", 0755))
+
+	//defer os.RemoveAll("subdir")
+
+	// os.WriteFile("subdir/file", []byte("Hello, World!"), 0755)
+
+	// checkError(os.MkdirAll("subdir/parent/child1", 0755))
+	// checkError(os.MkdirAll("subdir/parent/child2", 0755))
+	// checkError(os.MkdirAll("subdir/parent/child3", 0755))
+	// os.WriteFile("subdir/parent/child1/file1", []byte("Hello, World!"), 0755)
+	// os.WriteFile("subdir/parent/child2/file2", []byte("Hello, World!"), 0755)
+	// os.WriteFile("subdir/parent/child3/file3", []byte("Hello, World!"), 0755)
+
+	// result, err := os.ReadDir("subdir/parent")
+	// checkError(err)
+
+	// for _, entry := range result {
+	// 	fmt.Println(entry.Name(), entry.IsDir(), entry.Type())
+	// }
+
+	// checkError(os.Chdir("subdir/parent/child1"))	
+
+	// result, err = os.ReadDir(".")
+	// checkError(err)
+
+	// fmt.Println("Reading subdir/parent/child1")
+	// for _, entry := range result { 
+	// 	fmt.Println(entry.Name(), entry.IsDir())
+	// }
+
+	// checkError(os.Chdir("../../../"))
+	// dir, err := os.Getwd()
+	// checkError(err)
+	// fmt.Println("Current working directory:", dir)
+
+	// filepath.Walk vs filepath.WalkDir 
+
+	pathFile := "subdir"
+	fmt.Println("Walking directory")
+	err := filepath.WalkDir(pathFile, func(path string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		fmt.Println(path, d.IsDir())
+		return nil
+	})
+
+	checkError(err)
+}

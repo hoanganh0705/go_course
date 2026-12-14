@@ -1,0 +1,30 @@
+package main
+
+import (
+	"fmt"
+	"path/filepath"
+	"strings"
+)
+var (
+	relativePath = "./intermediate/file_paths.go"
+	absolutePath = "/Users/username/go/src/intermediate/file_paths.go"
+)
+
+func main() {
+	joinedPath := filepath.Join("..","data", "..", "intermediate", "file_paths.go")
+	fmt.Println(joinedPath)
+	
+	normalizedPath := filepath.Clean(joinedPath)
+	fmt.Println(normalizedPath)
+
+	dir, file := filepath.Split(normalizedPath)
+	fmt.Println("Directory:", dir)
+	fmt.Println("File:", file)
+
+	fmt.Println("Check absolue path: ", filepath.IsAbs(relativePath))
+	fmt.Println("Check absolue path: ", filepath.IsAbs(absolutePath))
+
+	fmt.Println(filepath.Ext(file))
+	fmt.Println(strings.TrimSuffix(file, filepath.Ext(file)))
+
+}

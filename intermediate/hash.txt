@@ -19,8 +19,6 @@ func main() {
 	fmt.Println(has)
 	fmt.Printf("SHA-256 hash hex val: %x\n", has)
 
-
-
 	salt, err := generateSalt()
 	if err != nil {
 		fmt.Println("Error generating salt:", err)
