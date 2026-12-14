@@ -1,0 +1,65 @@
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strings"
+)
+
+func main() {
+	// the bufio in go provides buffered input output operations, which can significantly improve performance when reading or writing data, especially for large volume data. It wraps an IO.reader or io.writer and provides buffering with additional method for more efficient reading and writing
+	reader := bufio.NewReader(strings.NewReader("Hello, bufio packageeeeee!\nHow are you doing ?"))
+
+	data := make([]byte, 20)
+	n, err := reader.Read(data)
+	if err != nil {
+		fmt.Println("Error", err)
+		return 
+	}
+	fmt.Printf("Read %d bytes: %s\n",n, data[:n])
+
+	line, err := reader.ReadString('\n')
+	if err != nil {
+		fmt.Println("Error reading string", err)
+		return 
+	}
+	fmt.Println("Read string: ", line)
+
+
+	writer := bufio.NewWriter(os.Stdout)
+
+	data1 := []byte("Hello my name is Nguyen Hoang Anh!\n")
+	n1, err := writer.Write(data1)
+	if err != nil {
+		fmt.Println("error: ", err)
+		return 
+	}
+	fmt.Printf("Wrote %d bytes\n", n1)
+
+	// flush the buffer to ensure all the data is written to os.Stdout
+	err = writer.Flush()
+	if err != nil {
+		fmt.Println("Error flushing writer: ", err)
+		return
+	}
+
+	// writing string
+	str := "This is a string\n"
+	n2, err := writer.WriteString(str)
+	if err != nil {
+		fmt.Println("Error writing string: ", err)
+		return
+	}
+	fmt.Printf("Wrote %d bytes\n", n2)
+
+	// flush
+    err = writer.Flush()
+	if err != nil {
+		fmt.Println("Error flushing writer: ", err)
+		return
+	}
+
+
+	
+}
