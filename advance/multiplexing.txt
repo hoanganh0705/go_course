@@ -1,0 +1,63 @@
+package main
+
+import (
+	"time"
+)
+
+func main() {
+	// multiplexing is the process of handling mutiple operations silmutaneously, allowing go routine to wait on mutiple channel operations and react to whichever operation is ready first
+	// the most important about multiplexing is that it allows us to implement timeouts and cancellation of operations, which is crucial for building robust and responsive applications
+
+	ch1 := make(chan string)
+	ch2 := make(chan string)
+
+	go func() {
+		time.Sleep(500 * time.Millisecond)
+		ch1 <- "Hello from channel 1"
+	}()
+	
+	go func() {
+		time.Sleep(500 * time.Millisecond)
+		ch2 <- "Hello from channel 1"
+	}()
+
+	// if we include a default case in the select statement, it will be executed immediately if none of the channels are ready, which can lead to busy waiting and high CPU usage. Therefore, it is important to use the default case judiciously and only when necessary.
+	// use time.Sleep so that the main goroutine has enough time to receive messages from the channels before the program exits. Without this, the program may terminate before the goroutines have a chance to send their messages, resulting in no output being printed.
+	//time.Sleep(1 * time.Second)
+
+	//for range 2 {
+
+		//select {
+			//case msg1 := <-ch1:
+				//println("Received message from channel 1:", msg1)
+			//case msg2 := <-ch2:
+				//println("Received message from channel 2:", msg2)
+			//case <-time.After(1 * time.Second):
+				//println("Timeout occurred, no messages received")
+			//default:
+				//println("No messages received, continuing execution")
+		//}
+	//}
+
+	//fmt.Println("Ends of program")
+
+	ch := make(chan string)
+	 
+	go func() {
+		time.Sleep(500 * time.Millisecond)
+		ch <- "Hello from channel"
+		close(ch)
+	}()
+
+	select {
+		case msg, ok := <-ch:
+			if ok {
+				println("Received message:", msg)
+			} else {
+				println("Channel closed, no more messages")
+			}
+		case <-time.After(1 * time.Second):
+			println("Timeout occurred, no messages received")
+		}
+	
+}
