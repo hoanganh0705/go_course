@@ -1,0 +1,35 @@
+package main
+
+import (
+	"log"
+	"os"
+)
+
+func main() {
+	log.Print("This is log message")
+
+	log.SetPrefix("INFO: ")
+	log.Print("This is log message with prefix")
+
+	// log flags
+	log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile)
+	log.Print("This is log message with flags")
+	
+	file, err := os.OpenFile("app.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer file.Close()
+	
+	log.SetOutput(file)
+	log.Print("This is log message written to file")
+	infoLogger.Print("This is info log message")
+	errorLogger.Print("This is error log message")
+	warningLogger.Print("This is warning log message")
+}
+
+var (
+	infoLogger  = log.New(os.Stdout, "INFO: ", log.Ldate|log.Ltime|log.Lshortfile)
+	errorLogger = log.New(os.Stderr, "ERROR: ", log.Ldate|log.Ltime|log.Lshortfile)
+	warningLogger = log.New(os.Stdout, "WARNING: ", log.Ldate|log.Ltime|log.Lshortfile)
+)

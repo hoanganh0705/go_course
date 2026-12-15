@@ -1,0 +1,36 @@
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+// go routines are just functions that leave the main thread and run in the background then come back to the main thread when they are done.
+func main() {
+	go sayHello()
+	fmt.Println("World")	
+
+	go printNumbers()
+	go printLetters()
+
+	time.Sleep(4 * time.Second) // wait for goroutines to finish before exiting the program
+}
+
+func sayHello() {
+	time.Sleep(1 * time.Second)
+	fmt.Println("Hello")
+}
+
+func printNumbers() {
+	for i := 1; i <= 5; i++ {
+		fmt.Println(i)
+		time.Sleep(500 * time.Millisecond)
+	}
+}
+
+func printLetters() {
+	for i := 'A'; i <= 'E'; i++ {
+		fmt.Printf("%c\n", i)
+		time.Sleep(500 * time.Millisecond)
+	}
+}

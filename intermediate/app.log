@@ -1,0 +1,2 @@
+INFO: 2026/12/14 20:12:42 logging.go:28: This is log message written to file
+INFO: 2026/12/14 20:13:33 logging.go:25: This is log message written to file

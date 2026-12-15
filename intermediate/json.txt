@@ -1,0 +1,70 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+// we need to tag the struct fields with json tags to specify how they should be serialized to JSON because json can only be normal without being capitalized, so we need to use json tags to specify the field names in the JSON output.
+type Person struct {
+	Name string `json:"name"`
+	Age  int    `json:"age,omitempty"`
+	Email string `json:"email"`
+	Address Address `json:"address"`
+}
+
+type Address struct {
+	City   string `json:"city"`
+	State  string `json:"state"`
+}
+
+func main() {
+
+	person := Person{
+		Name: "John Doe",
+		Email: "haha@gmail.com",
+	}
+
+	// Serialize the person struct to JSON
+	jsonData, err := json.Marshal(person)
+	if err != nil {
+		fmt.Println("Error serializing to JSON:", err)
+		return
+	}
+	fmt.Println("JSON data:", string(jsonData))
+	
+	person1 := Person{
+		Name: "Jane Smith",
+		Age:  30,
+		Email: "jane@gmail.com",
+		Address: Address{
+			City:  "New York",
+			State: "NY",
+		},
+	}
+
+	jsondata1, err := json.Marshal(person1)
+	if err != nil {
+		fmt.Println("Error serializing to JSON:", err)
+		return
+	}
+	fmt.Println("JSON data:", string(jsondata1))
+
+	jsonData1 := []byte(`{"name":"Alice Johnson","emp_id":"001","age":"21","address":{"city":"Los Angeles","state":"CA"}}`)
+	
+	var employeeFromJSON Employee
+	err = json.Unmarshal(jsonData1, &employeeFromJSON)
+	if err != nil {
+		fmt.Println("Error deserializing JSON:", err)
+		return
+	}
+	fmt.Println("Employee from JSON:", employeeFromJSON)
+}
+
+type Employee struct {
+	Name string `json:"name"`
+	EmpID string `json:"emp_id"`
+	Age string `json:"age"`
+	Address Address `json:"address"`
+}
+

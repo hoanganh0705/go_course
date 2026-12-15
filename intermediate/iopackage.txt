@@ -1,0 +1,91 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"log"
+	"strings"
+)
+
+func readFromReader(r io.Reader) {
+	buf := make([]byte, 1024)
+	n, err := r.Read(buf)
+	if err != nil {
+		log.Fatal("Error reading from reader:", err)
+		return
+	}
+
+	fmt.Printf("Read %d bytes: %s\n", n, string(buf[:n]))	
+}
+
+func writeToWriter(w io.Writer, data string) {
+	n, err := w.Write([]byte(data))
+	if err != nil {
+		log.Fatal("Error writing to writer:", err)
+		return
+	}
+
+	fmt.Printf("Wrote %d bytes\n", n)
+}
+
+func closeResource(c io.Closer) {
+	err := c.Close()
+	if err != nil {
+		log.Fatal("Error closing resource:", err)
+		return
+	}
+
+	fmt.Println("Resource closed successfully")
+}
+
+func bufferExample() {
+	var buf bytes.Buffer // this stores buffer value, stack
+	buf.WriteString("Hello, World!")
+	fmt.Printf("Buffer contents: %s\n", buf.String())
+}
+
+func multiReaderExample() {
+	r1 := bytes.NewBufferString("Hello, ")
+	r2 := bytes.NewBufferString("World!")
+	multiReader := io.MultiReader(r1, r2)
+    buf := new(bytes.Buffer) // this reaturn the pointer of buffer, heap
+	_, err := buf.ReadFrom(multiReader)
+	if err != nil {
+		log.Fatal("Error reading from multi-reader:", err)
+		return
+	}
+
+	fmt.Printf("MultiReader contents: %s\n", buf.String())
+}
+
+func pipeExample() {
+	pr, pw := io.Pipe()
+	go func() {
+		pw.Write([]byte("Hello Pipe"))
+		pw.Close()
+	}()
+
+	buf := new(bytes.Buffer)
+	buf.ReadFrom(pr)
+	fmt.Println(buf.String())
+}
+
+func main() {
+	fmt.Println("=== Read from Reader ===")
+	readFromReader(strings.NewReader("Hello from Reader!"))
+	fmt.Println("=== Read from Reader ===")
+	var writer bytes.Buffer
+	writeToWriter(&writer, "Hello to Writer!")
+	fmt.Printf("Writer contents: %s\n", writer.String())
+
+	fmt.Println("=== Multi-Reader Example ===")
+	multiReaderExample()
+
+	fmt.Println("=== Buffer Example ===")
+	bufferExample()
+
+	fmt.Println("=== Pipe Example ===")
+	pipeExample()
+	
+}

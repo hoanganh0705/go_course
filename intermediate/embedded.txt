@@ -1,0 +1,37 @@
+package main
+
+import (
+	"embed"
+	"fmt"
+	"io/fs"
+	"log"
+)
+
+//go:embed example.txt
+var content string
+
+//go:embed subdir
+var basicFolder embed.FS
+func main() {
+	fmt.Println("Embedded content: ", content)
+	
+	content, err := basicFolder.ReadFile("subdir/parent/child1/file1.txt")
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println("Content of file1.txt: ", string(content))
+
+	err = fs.WalkDir(basicFolder,"subdir",func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			fmt.Println(err)
+			return err
+		}
+		fmt.Println("Path: ", path)
+
+		return nil
+	})
+
+	if err != nil {
+		log.Fatal(err)
+	}
+}
