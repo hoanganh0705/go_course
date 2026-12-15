@@ -1,0 +1,13 @@
+package main
+
+import "fmt"
+
+// buffered channel with storage, it allows channels to store a limited number of values without blocking the sender. When the buffer is full, the sender will block until there is space available in the buffer. When the buffer is empty, the receiver will block until there is a value available to receive.
+func main() {
+	ch := make(chan int)
+	go func () {
+		ch <- 1
+	}()
+	receiver := <-ch // for example in the go routine I do nothing and sleep for 3 seconds, the receiver will wait for all the go routines to finish and then it will receive the value from the channel. If the go routine is not finished, the receiver will block until the go routine is finished and the value is sent to the channel. So if nothing sent to the receiver, there will be a deadlock and the program will panic. If the go routine is finished, the receiver will receive the value from the channel and print it to the console.
+	fmt.Println(receiver)
+}
