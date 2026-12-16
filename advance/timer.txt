@@ -1,0 +1,46 @@
+package main
+
+// SCHEDULING DELAYED OPERATIONS
+
+
+// === TIMEOUT
+// func longRunning() {
+// 	for i := range 20 {
+// 		fmt.Println(i)
+// 		time.Sleep(time.Second)
+// 	}
+// }
+
+// func main () {
+// 	timeout := time.After(2 * time.Second)
+// 	done := make(chan bool)
+
+// 	go func () {
+// 		longRunning()
+// 		done <- true
+// 	}()
+
+// 	select {
+// 	case <-timeout:
+// 		fmt.Println("operation times out")
+// 	case <- done:
+// 		fmt.Println("Operation completed")
+// 	}
+// }
+
+// ===== 	BASIC TIMER USECASE
+// func main() {
+// 	timer := time.NewTimer(3 * time.Second)
+// 	fmt.Println("Waiting for timer.C")
+// 	// test := <- timer.C // block until the timer fires
+// 	stopped := timer.Stop()
+// 	if stopped {
+// 		fmt.Println("Timer stopped before it expired")
+// 	} else {
+// 		fmt.Println("Timer already expired")
+// 	}
+// 	timer.Reset(1 * time.Second)
+// 	fmt.Println("Time reset")
+// 	<-timer.C
+// 	fmt.Println("Timer expired")
+// }

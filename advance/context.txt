@@ -1,0 +1,88 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"time"
+)
+
+// func checkEvenOdd (ctx context.Context, num int) string {
+// 	select {
+// 	case <-ctx.Done():
+// 		// If the context is canceled, we can handle it here
+// 		fmt.Println("Context canceled:", ctx.Err())
+// 		return "Context canceled"
+// 	default:
+// 		if num%2 == 0 {
+// 			return fmt.Sprintf("%d is even", num)
+// 		} else {
+// 			return fmt.Sprintf("%d is odd", num)
+// 		}
+// 	}
+// }
+
+func doWork(ctx context.Context) {
+	for {
+		select {
+		case <-ctx.Done():
+			fmt.Println("Context canceled:", ctx.Err())
+			return
+		default:
+			fmt.Println("Working...")
+		}
+		time.Sleep(500 * time.Millisecond)
+	}
+}
+
+func main() {
+	
+	rootCtx := context.Background()
+	ctx, cancel := context.WithTimeout(rootCtx, 5*time.Second)
+	defer cancel()
+	
+	ctx = context.WithValue(ctx, "name", "John Doe")
+	
+	go doWork(ctx)
+	
+	time.Sleep(2 * time.Second)
+	
+	name := ctx.Value("name")
+	if name != nil {
+		fmt.Println("Name from context:", name)
+	} else {
+		fmt.Println("Name not found in context")
+	}
+	// context is a type from context package, it is used to carry deadlines cancellation signals and request scoped values
+	// context are closely associated with API and go routines
+	// We can say that it is used to manage the lifecycle of a request and its associated data across API boundaries and between processes.
+	// context.TODO() is used when you are not sure which context to use or when you are in the process of refactoring code and need a placeholder context. It just acts as a placeholder and it doesn't carry any deadline or cancellation signals. It is often used in situations where you need to pass a context to a function but don't have a specific context to use yet.
+
+	// DIFFERENCE BETWEEN context.TODO() and context.Background()
+	// todoContext := context.TODO()
+	// contextBkg := context.Background()
+
+	// ctx := context.WithValue(todoContext, "name", "John")
+	// fmt.Println(ctx)
+	// fmt.Println(ctx.Value("name"))
+
+	// ctx1 := context.WithValue(contextBkg, "name", "Jane")
+	// fmt.Println(ctx1)
+	// fmt.Println(ctx1.Value("name"))
+
+	// ctx := context.TODO()
+	// result := checkEvenOdd(ctx, 5)
+	// fmt.Println("Result with context.TODO():", result)
+
+	// // in golang every context has a parent context, and the root context is context.Background(). It is used when you want to create a new context that is not derived from any existing context. It is typically used at the top level of your application, such as in the main function or in tests. It does not carry any deadlines or cancellation signals.
+	// ctx = context.Background()
+	// ctx, cancel := context.WithTimeout(ctx, 1 * time.Second)
+	// defer cancel()
+
+	// result = checkEvenOdd(ctx, 10)
+	// fmt.Println("Result with timeout context:", result)
+
+	// time.Sleep(2 * time.Second) // Simulate some processing time
+	// result = checkEvenOdd(ctx, 15)
+	// fmt.Println("Result after timeout:", result)
+
+}

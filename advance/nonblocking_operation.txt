@@ -1,0 +1,51 @@
+package main
+
+import "time"
+
+func main() {
+	// non-blocking operations on channels allow a go routine to perform a channel operation like send or receive without getting blocked if the channel is not ready. This can be achieved using select statements with default cases.
+	// ch := make(chan int)
+//	select {
+	//case ch <- 1:
+		//// send operation succeeded
+		//println("Sent 1 to channel")
+	//default:
+		//// send operation would block
+		//println("Channel is not ready to send")
+	//}
+
+	//// non-blocking send operation
+	//select {
+	//case ch <- 2:
+		//println("Sent 2 to channel")
+	//default:
+		//println("Channel is not ready to receive")
+	//}
+
+
+	// non-blocking operation in realtime
+	data := make(chan int)
+	quit := make(chan bool)
+
+	// this is how default case works in select statement, it allows the goroutine to continue executing without blocking if no other case is ready. This is useful for implementing timeouts, polling, or other non-blocking behaviors in concurrent programs.
+	go func() {
+		for {
+			select {
+			case d := <-data:
+				println("Received data:", d)
+			case <-quit:
+				println("Quitting goroutine")
+				return
+			default:
+				println("Waiting for data...")
+				time.Sleep(500 * time.Millisecond)
+			}
+		}
+	}()
+	
+	for i := range 5 {
+		data <- i
+		time.Sleep(1 * time.Second)
+	}
+	quit <- true
+}
