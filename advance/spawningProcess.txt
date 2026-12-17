@@ -1,0 +1,6 @@
+package main
+
+func main() {
+	// Process spawning refers to creating and manage seperate operating system processes from within a program. This can be useful for running external commands, scripts, or other programs as part of your application. 
+	
+}

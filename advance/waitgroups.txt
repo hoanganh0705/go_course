@@ -1,0 +1,71 @@
+package main
+
+import (
+	"fmt"
+	"sync"
+	"time"
+)
+
+// === EXAMPLE OF USING WAITGROUPS WITH CHANNELS ===
+func worker(id int, wg *sync.WaitGroup, jobs <-chan int, results chan<- string) {
+	defer wg.Done()
+	for job := range jobs { // Workers pull jobs until the jobs channel is closed
+		time.Sleep(time.Second)
+		results <- fmt.Sprintf("Worker %d finished job %d", id, job)
+	}
+}
+
+func main() {
+	var wg sync.WaitGroup
+	numWorkers := 3
+	numJobs := 5
+
+	jobs := make(chan int, numJobs)
+	results := make(chan string, numJobs)
+
+	// 1. Start the 3 workers
+	wg.Add(numWorkers)
+	for i := range numWorkers {
+		go worker(i, &wg, jobs, results)
+	}
+
+	// 2. Send 5 jobs into the queue, then close jobs so workers know there's no more work
+	for j := 1; j <= numJobs; j++ {
+		jobs <- j
+	}
+	close(jobs)
+
+	// 3. Wait for all workers to finish their remaining jobs, then close results
+	go func() {
+		wg.Wait()
+		close(results)
+	}()
+
+	// 4. Print all 5 results
+	for result := range results {
+		fmt.Println(result)
+	}
+}
+
+// === BASIC USAGE OF WAITGROUPS WITHOUT USING CHANNELS ===
+// func worker(id int, wg *sync.WaitGroup) {
+// 	defer wg.Done()// every time a worker finishes its work, it calls wg.Done() to signal that it has completed its task. This decrements the counter in the WaitGroup, allowing the main goroutine to proceed once all workers have finished. It's a shortcut for wg.Add(-1), which decrements the counter by 1.
+// 	fmt.Printf("Worker %d starting\n", id)
+// 	time.Sleep(time.Duration(id) * time.Second)
+// 	fmt.Printf("Worker %d done\n", id)
+// }
+
+// func main() {
+// 	// wait group is a synchronization primitive provided by the sync package in go. It is used to wait for a collection of goroutines to finish executing before proceeding with the next steps in the program. It allows you to manage and coordinate the execution of multiple goroutines, ensuring that they complete their work before the main program continues.
+// 	var wg sync.WaitGroup
+//     numWorkers := 3
+
+// 	wg.Add(numWorkers) // this is the correct way to use wg.Add() method. It increments the counter in the WaitGroup by the number of workers, indicating that there are numWorkers goroutines that need to complete before the main goroutine can proceed.
+
+// 	for i := range numWorkers {
+// 		go worker(i, &wg)
+// 	}
+
+// 	wg.Wait()
+// 	fmt.Println("All workers completed")
+// }

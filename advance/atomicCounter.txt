@@ -1,0 +1,46 @@
+package main
+
+import (
+	"fmt"
+	"sync"
+	"sync/atomic"
+)
+
+type AtomicCounter struct {
+	value atomic.Int64
+	// we can use value int64 but it is not thread-safe and can lead to race conditions. So we use atomic.Int64 which provides atomic operations for int64 values.
+}
+
+func (c *AtomicCounter) increment() {
+	// c.value++ // This is not thread-safe and can lead to race conditions.
+	// if we define value as int64, we can use atomic.AddInt64(&c.value, 1) to increment the value in a thread-safe manner. But since we are using atomic.Int64, we can use c.value.Add(1) to increment the value in a thread-safe manner.
+	c.value.Add(1)
+}
+
+func (c *AtomicCounter) getValue() int64 {
+	return c.value.Load()
+}
+
+func main() {
+	// atomic counter is a type of counter used in concurent program to manage and track counts or values in a thread-safe manner without the need for explicit locking. It leverages atomic operations to ensure consistency and prevent race conditions. There are many good reasons to use atomic counters, a few of them are: performance, simplicity, and concurrency. 
+	// By performance, we mean that atomic operations are generally faster than using mutex due to lower overhead and next is simplicity because it provides a straightforward way to manage shared counters without the complexity of locks. Lastly, concurrency is achieved as atomic counters allow multiple threads to safely update the counter simultaneously without causing data corruption or inconsistencies.
+
+	var wg sync.WaitGroup
+	c := &AtomicCounter{}
+	numsGoroutine := 10
+	wg.Add(numsGoroutine)
+
+	for range numsGoroutine {
+		go func() {
+			defer wg.Done()
+			for range 1000 {
+				c.increment()
+			}
+		}()
+	}
+
+	fmt.Printf("Final number: %d\n", c.getValue())
+
+	wg.Wait()
+	fmt.Println("End of the program")
+}

@@ -1,0 +1,42 @@
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+// mutex, which is short for mutual exclusion, is a synchronization primitive that can be used to protect shared data from being simultaneously accessed by multiple goroutines. A mutex is a type of lock that allows only one goroutine to access a critical section of code at a time. When a goroutine wants to access the shared data, it must first acquire the mutex lock. If the lock is already held by another goroutine, the requesting goroutine will block until the lock becomes available.
+
+type counter struct {
+	mu sync.Mutex
+	value int
+}
+
+func (c *counter) increment() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.value++
+}
+
+func (c *counter) getValue() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.value
+}
+func main() {
+	var wg sync.WaitGroup
+	c := &counter{}
+	numGoroutines := 10
+	wg.Add(numGoroutines)
+	
+	for range numGoroutines {
+		go func() {
+			defer wg.Done()
+			for range 1000 {
+				c.increment()
+			}
+		}()
+	}
+	wg.Wait()
+	fmt.Printf("Final counter value: %d\n", c.getValue())
+}

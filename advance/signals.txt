@@ -1,0 +1,33 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+)
+
+func main() {
+	// signals are a form of inter-process communication (IPC) used in Unix-like operating systems. They allow processes to send notifications to each other or to themselves, indicating that a specific event has occurred. Signals can be used for various purposes, such as terminating a process, pausing it, or notifying it of an error.
+	// They are commonly used for handling asynchronous events, such as user interrupts or termination signals (e.g., pressing Ctrl+C), timer expirations, or other system-level notifications.
+
+	sigs := make(chan os.Signal, 1)	
+
+	// Notify channel on interrupt or terminate signals
+	signal.Notify(sigs, syscall.SIGINT, syscall.SIGTERM) // SIGINT is the interrupt signal (Ctrl+C), and SIGTERM is the termination signal (kill command), signal notify will relay these signals to the sigs channel when they are received by the process.
+
+	go func ()  {
+		sig := <-sigs
+		fmt.Println("Received signal: ", sig)
+		fmt.Println("Graceful exit")
+		os.Exit(0)
+	}()
+
+	// simulate some work
+	fmt.Println("Working")
+	for {
+		time.Sleep(time.Second)
+	}
+	
+}
