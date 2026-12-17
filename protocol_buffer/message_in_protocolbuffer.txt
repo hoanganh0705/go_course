@@ -1,0 +1,7 @@
+package main
+
+func main() {
+	// message in protocol buffer is defined in the .proto file and compiled into Go code using protoc compiler.
+	// it is used to serialize structured data, similar to XML or JSON.
+	// The generated Go code will contain a struct that represents the message, along with methods for serialization and deserialization.
+}

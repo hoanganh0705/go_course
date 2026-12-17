@@ -1,0 +1,6 @@
+package main
+
+func main() {
+	// serialization is the process of converting an object into a format that can be easily stored or transmitted, such as JSON or binary. Deserialization is the reverse process, where the serialized data is converted back into an object.
+	// deserialization is the process of converting serialized data back into an object. This is typically done by reading the serialized data and reconstructing the original object from it.
+}

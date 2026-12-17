@@ -1,0 +1,5 @@
+package main
+
+func main() {
+	// as applications evolve, they may need to change the structure of their protocol buffer messages. However, it is important to maintain backward compatibility with older versions of the messages to ensure that existing clients can still communicate with the server.
+}
