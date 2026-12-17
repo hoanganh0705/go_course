@@ -1,0 +1,5 @@
+package main
+
+func main() {
+	// a race condition occurs when two or more threads can access shared data and they try to change it at the same time. If the sequence of execution is not controlled, then the final outcome can be unpredictable and incorrect.
+}

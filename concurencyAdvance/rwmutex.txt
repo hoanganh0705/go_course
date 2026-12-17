@@ -1,0 +1,43 @@
+package main
+
+import (
+	"fmt"
+	"sync"
+	"time"
+)
+
+// the diff between sync.Mutex and sync.RWMutex is that the RWMutex allows multiple readers to access the shared resource simultaneously, while only allowing one writer at a time. This can improve performance in scenarios where reads are more frequent than writes.
+
+var (
+	rwmu     sync.RWMutex
+	counter int
+)
+
+func readCounter(wg *sync.WaitGroup) {
+	defer wg.Done()
+	rwmu.RLock()// this means I am going to read the counter, so I am locking, other readers can also read the counter, but no one can write to it.
+	fmt.Println("Read counter: ", counter)
+	defer rwmu.RUnlock()
+}
+
+func writeCounter(wg *sync.WaitGroup, value int) {
+	defer wg.Done()
+	rwmu.Lock()// this means I am going to write the counter, so I am locking, no one can read or write to it.
+	counter = value
+	fmt.Println("Write counter: ", counter)
+	defer rwmu.Unlock()
+}
+
+func main() {
+	var wg sync.WaitGroup
+	for range 5 {
+		wg.Add(1)
+		go readCounter(&wg)
+	}
+
+	wg.Add(1)
+	time.Sleep(time.Second)
+	go writeCounter(&wg, 18)
+
+	wg.Wait()
+}

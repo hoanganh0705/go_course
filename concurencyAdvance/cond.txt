@@ -1,0 +1,78 @@
+package main
+
+import (
+	"sync"
+	"time"
+)
+
+// newcond in golang is a synchronization primitive that allows goroutines to wait for certain conditions to be met before proceeding. It is part of the sync package and is typically used in conjunction with a mutex to coordinate access to shared resources.
+
+const bufferSize = 5
+
+type buffer struct {
+	items []int
+	lock  sync.Mutex
+	cond  *sync.Cond
+}
+
+func newBuffer() *buffer {
+	b := &buffer{
+		items: make([]int, 0, bufferSize),
+	}
+	b.cond = sync.NewCond(&b.lock)
+	return b
+}
+
+func (b *buffer) produce(item int) {
+	b.lock.Lock()
+	defer b.lock.Unlock()
+
+	for len(b.items) == bufferSize {
+		b.cond.Wait() // Wait until there is space in the buffer, the producer will wait here if the buffer is full, and will be signaled when a consumer consumes an item.
+	}
+
+	b.items = append(b.items, item)
+	b.cond.Signal() // Signal that an item has been produced, after producing an item, the producer signals the consumer that there is an item available to consume, even if the buffer is not full, this is to ensure that any waiting consumers are notified that there is an item available. The consumer might be waiting for an item to consume, and signaling ensures that it can proceed to consume the newly produced item.
+}
+
+func (b *buffer) consume() int {
+	b.lock.Lock()
+	defer b.lock.Unlock()
+
+	for len(b.items) == 0 {
+		b.cond.Wait() // Wait until there is an item to consume
+	}
+
+	item := b.items[0]
+	b.items = b.items[1:]
+	b.cond.Signal() // Signal that an item has been consumed, after consuming an item, the consumer signals the producer that there is space available in the buffer, even if the buffer is not empty, this is to ensure that any waiting producers are notified that there is space available. The producer might be waiting for space to produce an item, and signaling ensures that it can proceed to produce the newly consumed item.
+	return item
+}
+
+func producer(b *buffer, wg *sync.WaitGroup) {
+	defer wg.Done()
+	for i := 0; i < 10; i++ {
+		b.produce(i)
+		time.Sleep(time.Millisecond * 100) // Simulate work
+	}
+}
+
+func consumer(b *buffer, wg *sync.WaitGroup) {
+	defer wg.Done()
+	for i := 0; i < 10; i++ {
+		item := b.consume()
+		_ = item // Use the consumed item (in this case, we just discard it)
+		time.Sleep(time.Millisecond * 150) // Simulate work
+	}
+}
+func main() {
+	
+	buffer := newBuffer()
+	var wg sync.WaitGroup
+	
+	wg.Add(2)
+	go producer(buffer, &wg)
+	go consumer(buffer, &wg)
+
+	wg.Wait()
+}
