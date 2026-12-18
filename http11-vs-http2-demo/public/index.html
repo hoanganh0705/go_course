@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HTTP/1.1 vs HTTP/2: one page load, both protocols</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f2f5f8;
+        --card: #ffffff;
+        --ink: #14202b;
+        --muted: #5a6a79;
+        --line: #d3dce5;
+        --queued: #c3ccd6;
+        --report: #7b5cc4;
+        --asset: #23838a;
+        --critical: #d2452f;
+        --accent: #1d5fd1;
+        --accent-ink: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e141a;
+          --card: #161e26;
+          --ink: #e5ecf2;
+          --muted: #92a2b1;
+          --line: #2a3541;
+          --queued: #3b4856;
+          --report: #a58cef;
+          --asset: #45b5bc;
+          --critical: #f2735f;
+          --accent: #6ea0ff;
+          --accent-ink: #0e141a;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 "Avenir Next",
+          "Segoe UI",
+          system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 40px 20px 64px;
+      }
+      h1 {
+        font-size: 2rem;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin: 0 0 8px;
+      }
+      h2 {
+        font-size: 1.1rem;
+        margin: 0 0 4px;
+      }
+      h3 {
+        font-size: 1.05rem;
+        margin: 0;
+      }
+      p {
+        margin: 0 0 12px;
+        max-width: 70ch;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      code {
+        background: color-mix(in srgb, var(--muted) 18%, transparent);
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 0.9em;
+      }
+
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px 0;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: end;
+      }
+      .field {
+        display: grid;
+        gap: 4px;
+        min-width: 280px;
+        flex: 1 1 280px;
+      }
+      .field label {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      select {
+        font: inherit;
+        padding: 9px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 18px;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+      button.ghost {
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: progress;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      #scenario-note {
+        margin-top: 14px;
+      }
+
+      #status {
+        min-height: 1.5em;
+        margin: 0 0 4px;
+      }
+      #status.error {
+        color: var(--critical);
+        font-weight: 600;
+      }
+      #verdict {
+        font-size: 1.25rem;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+        margin: 0 0 6px;
+        max-width: none;
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin: 10px 0 0;
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .legend i {
+        width: 14px;
+        height: 8px;
+        border-radius: 2px;
+        display: inline-block;
+      }
+
+      .lane header {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .lane .origin {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .stat {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 12px;
+      }
+      .stat span {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .stat strong {
+        font-size: 1.2rem;
+        letter-spacing: -0.01em;
+      }
+      .stat.hot strong {
+        color: var(--critical);
+      }
+
+      .axis {
+        position: relative;
+        height: 18px;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      .axis span {
+        position: absolute;
+        top: 0;
+        transform: translateX(-50%);
+      }
+      .axis span:first-child {
+        transform: none;
+      }
+      .wf {
+        position: relative;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        padding: 4px 0;
+        background-image: repeating-linear-gradient(
+          to right,
+          var(--line) 0 1px,
+          transparent 1px var(--tick, 25%)
+        );
+      }
+      .row {
+        position: relative;
+        height: 6px;
+        margin-bottom: 2px;
+      }
+      .row i {
+        position: absolute;
+        top: 0;
+        height: 100%;
+        border-radius: 2px;
+        min-width: 2px;
+      }
+      .row .q {
+        background: var(--queued);
+      }
+      .row .report {
+        background: var(--report);
+      }
+      .row .asset {
+        background: var(--asset);
+      }
+      .row .critical {
+        background: var(--critical);
+      }
+      .empty {
+        color: var(--muted);
+        padding: 14px 0;
+      }
+
+      .tips li {
+        margin-bottom: 6px;
+        max-width: 70ch;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>HTTP/1.1 vs HTTP/2: one page load, both protocols</h1>
+      <p class="muted">
+        Sends the same set of requests to both servers, one after the other, and
+        draws what the browser did with them. The only variable is the protocol.
+      </p>
+
+      <section class="panel">
+        <div class="controls">
+          <div class="field">
+            <label for="scenario">Scenario</label>
+            <select id="scenario">
+              <option value="dashboard">Dashboard with slow widgets</option>
+              <option value="assets">Page with many small files</option>
+              <option value="oneslow">
+                Few requests, one slow (HTTP/1.1 holds up fine)
+              </option>
+            </select>
+          </div>
+          <button class="primary" id="run">Run on both protocols</button>
+          <button class="ghost" id="reset">Clear</button>
+        </div>
+        <p id="scenario-note" class="muted"></p>
+      </section>
+
+      <section class="panel" aria-live="polite">
+        <p id="status" class="muted">
+          Pick a scenario and run it. Run it twice: the second run reuses warm
+          connections.
+        </p>
+        <p id="verdict"></p>
+        <div class="legend">
+          <span
+            ><i style="background: var(--queued)"></i>Waiting for a free
+            connection</span
+          >
+          <span
+            ><i style="background: var(--critical)"></i>Session call (needed to
+            render)</span
+          >
+          <span
+            ><i style="background: var(--asset)"></i>Thumbnails and files</span
+          >
+          <span
+            ><i style="background: var(--report)"></i>Slow report queries</span
+          >
+        </div>
+      </section>
+
+      <section class="panel lane" id="lane-h1">
+        <header>
+          <h3>HTTP/1.1</h3>
+          <span class="origin">https://localhost:8443</span>
+        </header>
+        <div class="stats"></div>
+        <div class="axis"></div>
+        <div class="wf"><div class="empty">No run yet.</div></div>
+      </section>
+
+      <section class="panel lane" id="lane-h2">
+        <header>
+          <h3>HTTP/2</h3>
+          <span class="origin">https://localhost:8444</span>
+        </header>
+        <div class="stats"></div>
+        <div class="axis"></div>
+        <div class="wf"><div class="empty">No run yet.</div></div>
+      </section>
+
+      <section class="panel">
+        <h2>How to read this</h2>
+        <p>
+          Each row is one request. The grey part is time spent before the
+          browser could send it; the coloured part is the request in flight.
+          Both charts share the same time axis.
+        </p>
+        <p>
+          <b>Interface ready</b> is when everything except the slow reports has
+          arrived. That is the moment a user could see and use the page.
+        </p>
+        <ul class="tips">
+          <li>
+            Open DevTools, Network, and enable the <b>Protocol</b> and
+            <b>Connection ID</b> columns to see the same thing from the
+            browser's side.
+          </li>
+          <li>
+            Localhost has almost no latency. Set DevTools throttling to
+            <b>Fast 4G</b> to see the real cost: each HTTP/1.1 connection pays
+            its own TCP and TLS handshake.
+          </li>
+          <li>
+            HTTP/1.1 limits browsers to about 6 connections per origin. That
+            limit, not pipelining, is why requests queue.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <script>
+      const $ = (selector) => document.querySelector(selector);
+
+      const ORIGINS = {
+        h1: { label: "HTTP/1.1", origin: "https://localhost:8443" },
+        h2: { label: "HTTP/2", origin: "https://localhost:8444" },
+      };
+
+      // Requests are fired in the order listed, all at once.
+      const SCENARIOS = {
+        dashboard: {
+          note: "Six report widgets mount first and each runs a 2.2 s query. Then 28 thumbnails load (250 to 450 ms each), and last comes the 150 ms session call that decides whether the page can render.",
+          build() {
+            const list = [];
+            for (let i = 1; i <= 6; i++)
+              list.push({ name: `report-${i}`, kind: "report", delay: 2200 });
+            for (let i = 1; i <= 28; i++)
+              list.push({
+                name: `thumb-${i}`,
+                kind: "asset",
+                delay: 250 + ((i * 53) % 200),
+              });
+            list.push({ name: "session", kind: "critical", delay: 150 });
+            return list;
+          },
+        },
+        assets: {
+          note: "Nothing is slow here. 48 small files (250 to 450 ms each) and a 150 ms session call. HTTP/1.1 has to send them in waves of 6.",
+          build() {
+            const list = [];
+            for (let i = 1; i <= 48; i++)
+              list.push({
+                name: `file-${i}`,
+                kind: "asset",
+                delay: 250 + ((i * 53) % 200),
+              });
+            list.push({ name: "session", kind: "critical", delay: 150 });
+            return list;
+          },
+        },
+        oneslow: {
+          note: "One 2.5 s request, four small ones and the session call: six in total, which fits inside the 6-connection limit. HTTP/1.1 runs them all in parallel, so the protocols tie. A slow response only hurts HTTP/1.1 once there are more requests than connections.",
+          build() {
+            const list = [{ name: "report-1", kind: "report", delay: 2500 }];
+            for (let i = 1; i <= 4; i++)
+              list.push({
+                name: `thumb-${i}`,
+                kind: "asset",
+                delay: 250 + ((i * 53) % 200),
+              });
+            list.push({ name: "session", kind: "critical", delay: 150 });
+            return list;
+          },
+        },
+      };
+
+      const scenarioSelect = $("#scenario");
+      const runButton = $("#run");
+      const statusEl = $("#status");
+      const verdictEl = $("#verdict");
+
+      function fmt(ms) {
+        if (ms == null || !Number.isFinite(ms)) return "n/a";
+        return ms >= 1000
+          ? `${(ms / 1000).toFixed(2)} s`
+          : `${Math.round(ms)} ms`;
+      }
+
+      function setStatus(text, isError = false) {
+        statusEl.textContent = text;
+        statusEl.className = isError ? "error" : "muted";
+      }
+
+      function showScenarioNote() {
+        const scenario = SCENARIOS[scenarioSelect.value];
+        $("#scenario-note").textContent =
+          `${scenario.build().length} requests. ${scenario.note}`;
+      }
+
+      function clearLanes() {
+        for (const key of Object.keys(ORIGINS)) {
+          const lane = $(`#lane-${key}`);
+          lane.querySelector(".stats").innerHTML = "";
+          lane.querySelector(".axis").innerHTML = "";
+          lane.querySelector(".wf").innerHTML =
+            '<div class="empty">No run yet.</div>';
+        }
+        verdictEl.textContent = "";
+      }
+
+      async function runLane(key, requests, runId) {
+        const { origin } = ORIGINS[key];
+        performance.clearResourceTimings();
+        const t0 = performance.now();
+
+        let results;
+        try {
+          results = await Promise.all(
+            requests.map(async (request) => {
+              const url = `${origin}/api/resource?name=${encodeURIComponent(request.name)}&delay=${request.delay}&run=${runId}-${key}`;
+              const sentAt = performance.now() - t0;
+              const response = await fetch(url, {
+                cache: "no-store",
+                mode: "cors",
+              });
+              const body = await response.json();
+              return {
+                ...request,
+                url,
+                sentAt,
+                doneAt: performance.now() - t0,
+                body,
+              };
+            }),
+          );
+        } catch (error) {
+          throw new Error(
+            `Could not reach ${origin}. Open it in a new tab, accept the certificate warning, then run again. (${error.message})`,
+          );
+        }
+
+        // Resource Timing entries can land a moment after the last response.
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        const entries = new Map(
+          performance
+            .getEntriesByType("resource")
+            .map((entry) => [entry.name, entry]),
+        );
+
+        for (const result of results) {
+          const entry = entries.get(result.url);
+          result.wireAt =
+            entry && entry.requestStart > 0
+              ? Math.max(result.sentAt, entry.requestStart - t0)
+              : null;
+          result.protocol = entry ? entry.nextHopProtocol : "";
+        }
+
+        const notReports = results.filter((r) => r.kind !== "report");
+        const session = results.find((r) => r.kind === "critical");
+        const protocols = [
+          ...new Set(results.map((r) => r.protocol).filter(Boolean)),
+        ];
+
+        return {
+          results,
+          summary: {
+            total: Math.max(...results.map((r) => r.doneAt)),
+            ready: Math.max(...notReports.map((r) => r.doneAt)),
+            session: session ? session.doneAt : null,
+            maxQueue: results.some((r) => r.wireAt != null)
+              ? Math.max(
+                  ...results.map((r) =>
+                    r.wireAt != null ? r.wireAt - r.sentAt : 0,
+                  ),
+                )
+              : null,
+            connections: new Set(results.map((r) => r.body.connectionId)).size,
+            protocol: protocols.join(", ") || "unknown",
+          },
+        };
+      }
+
+      function renderLane(key, lane, scale) {
+        const root = $(`#lane-${key}`);
+        const s = lane.summary;
+
+        const stats = [
+          ["Interface ready", fmt(s.ready), false],
+          ["All requests done", fmt(s.total), false],
+          ["Session call done", fmt(s.session), false],
+          ["Longest wait for a connection", fmt(s.maxQueue), s.maxQueue > 500],
+          ["TCP connections used", s.connections, false],
+          ["Protocol seen by browser", s.protocol, false],
+        ];
+        root.querySelector(".stats").innerHTML = stats
+          .map(
+            ([label, value, hot]) =>
+              `<div class="stat${hot ? " hot" : ""}"><span>${label}</span><strong>${value}</strong></div>`,
+          )
+          .join("");
+
+        const pct = (ms) => (ms / scale) * 100;
+
+        const ticks = [];
+        for (let ms = 0; ms <= scale; ms += 500) {
+          ticks.push(`<span style="left:${pct(ms)}%">${ms / 1000}s</span>`);
+        }
+        root.querySelector(".axis").innerHTML = ticks.join("");
+
+        const wf = root.querySelector(".wf");
+        wf.style.setProperty("--tick", `${pct(500)}%`);
+        wf.innerHTML = lane.results
+          .map((r) => {
+            const wire = r.wireAt ?? r.sentAt;
+            const queued = Math.max(0, wire - r.sentAt);
+            const flight = Math.max(0, r.doneAt - wire);
+            const stream =
+              r.body.streamId != null ? `, stream ${r.body.streamId}` : "";
+            const title = `${r.name}: waited ${fmt(queued)}, in flight ${fmt(flight)}, finished at ${fmt(r.doneAt)} (connection ${r.body.connectionId}${stream})`;
+            return `<div class="row" title="${title}">
+          <i class="q" style="left:${pct(r.sentAt)}%;width:${pct(queued)}%"></i>
+          <i class="${r.kind}" style="left:${pct(wire)}%;width:${pct(flight)}%"></i>
+        </div>`;
+          })
+          .join("");
+      }
+
+      function renderVerdict(h1, h2) {
+        const a = h1.summary.ready;
+        const b = h2.summary.ready;
+        const ratio = a / b;
+        if (ratio > 1.15) {
+          verdictEl.textContent = `HTTP/2 had the interface ready ${ratio.toFixed(1)}× sooner (${fmt(b)} vs ${fmt(a)}).`;
+        } else if (ratio < 1 / 1.15) {
+          verdictEl.textContent = `HTTP/1.1 was ${(1 / ratio).toFixed(1)}× sooner this time (${fmt(a)} vs ${fmt(b)}). Run again; connection setup can skew a single run.`;
+        } else {
+          verdictEl.textContent = `About the same (${fmt(a)} on HTTP/1.1, ${fmt(b)} on HTTP/2). In this scenario the protocol barely matters.`;
+        }
+      }
+
+      runButton.addEventListener("click", async () => {
+        runButton.disabled = true;
+        clearLanes();
+        const requests = SCENARIOS[scenarioSelect.value].build();
+        const runId = Date.now().toString(36);
+        const lanes = {};
+
+        try {
+          for (const key of Object.keys(ORIGINS)) {
+            setStatus(
+              `Running ${requests.length} requests on ${ORIGINS[key].label}…`,
+            );
+            lanes[key] = await runLane(key, requests, runId);
+          }
+        } catch (error) {
+          setStatus(error.message, true);
+          runButton.disabled = false;
+          return;
+        }
+
+        const scale =
+          Math.ceil(
+            Math.max(lanes.h1.summary.total, lanes.h2.summary.total) / 500,
+          ) * 500;
+        renderLane("h1", lanes.h1, scale);
+        renderLane("h2", lanes.h2, scale);
+        renderVerdict(lanes.h1, lanes.h2);
+        setStatus("Done. Run it again to compare with warm connections.");
+        runButton.disabled = false;
+      });
+
+      $("#reset").addEventListener("click", () => {
+        clearLanes();
+        setStatus(
+          "Pick a scenario and run it. Run it twice: the second run reuses warm connections.",
+        );
+      });
+
+      scenarioSelect.addEventListener("change", showScenarioNote);
+      showScenarioNote();
+    </script>
+  </body>
+</html>
