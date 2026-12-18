@@ -1,0 +1,12 @@
+package main
+
+func main() {
+	// stub is a piece of code that represents a gRPC client stub. It is used to make remote procedure calls to a gRPC server.
+	// it acts as a temporary replacement for module, function or procedure in software development, primarily used for testing and development purposes.
+	// stub allows developers to simulate the behavior of complex modules or services without having to implement the entire functionality.
+	// stub can be used to create prototype of the system where the detailed implementation is replaced with simplified versions that return predefined responses or perform basic operations.
+	// a stuc acts as an intermediary layer between the client and the server, allowing developers to test the client-side logic without relying on the actual server implementation.
+	// in rpc, stub serves as a proxy that handles the communication between the client and the server, allowing the client to invoke remote methods as if they were local.
+	// we have client side stub and server side stub. client side stub is responsible for marshalling the request parameters and sending them to the server, while server side stub is responsible for unmarshalling the request parameters and invoking the appropriate method on the server.
+	
+}
